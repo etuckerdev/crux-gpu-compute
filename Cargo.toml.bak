@@ -1,0 +1,71 @@
+[package]
+name = "crux-gpu-compute"
+version = "0.1.0"
+edition = "2021"
+
+[lib]
+# Default library build for integration with crux-core
+
+[dependencies]
+# For buffer casting and async channel support
+bytemuck = { version = "1.14", features = ["derive"] }
+futures-intrusive = "0.5"
+anyhow = { workspace = true }
+thiserror = "1"
+serde = { workspace = true }
+serde_json = { workspace = true }
+uuid = { workspace = true }
+ndarray = { workspace = true }
+nalgebra = { version = "0.33.2", features = ["serde-serialize"] }
+num-traits = "0.2"
+num-complex = "0.4"
+rayon = "1.7" # For CPU parallel processing as fallback
+approx = "0.5" # For floating point comparisons
+rand = "0.8.5" # For random number generation
+
+# GPU Computing Dependencies
+wgpu = { version = "26.0.1", optional = true }
+cudarc = { version = "0.10", features = ["f16"], optional = true }
+candle-core = { version = "0.6", optional = true }
+candle-nn = { version = "0.6", optional = true }
+
+# Sparse Matrix Libraries
+sprs = "0.11" # Native Rust sparse matrix library
+sprs-ldl = "0.10" # Sparse direct solvers
+
+# HIP Support (via hip-sys when available)
+hip-sys = { version = "0.1", optional = true }
+
+# CRUX Integration for LLM-powered optimization
+crux-apis = { path = "../crux-apis" }
+tokio = { workspace = true }
+tracing = { workspace = true }
+tracing-subscriber = "0.3"
+async-trait.workspace = true
+pollster = "0.4.0"
+
+[dev-dependencies]
+crux-core = { path = "../crux-core" }
+
+[features]
+default = ["cpu"]
+cpu = []
+cuda = ["cudarc", "candle-core", "candle-nn"]
+hip = ["hip-sys"]
+wgpu = ["dep:wgpu"]
+manifold-engine = []
+
+all-gpu = ["cuda", "hip", "wgpu"]
+quantum-gpu = ["all-gpu"]
+
+[[example]]
+name = "llm_gpu_optimization"
+required-features = []
+
+[[example]]
+name = "simple_gpu_demo"
+required-features = []
+
+[[example]]
+name = "02_project_embeddings"
+required-features = []
